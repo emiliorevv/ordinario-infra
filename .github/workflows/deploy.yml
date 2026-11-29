@@ -1,0 +1,24 @@
+name: deploy
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: login azure
+        run: az login --service-principal -u ${{ secrets.AZURE_CLIENT_ID }} -p ${{ secrets.AZURE_CLIENT_SECRET }} --tenant ${{ secrets.AZURE_TENANT_ID }}
+
+      - name: build y push
+        run: |
+          az acr login -n acrordinarioinfra
+          docker build -t acrordinarioinfra.azurecr.io/ordinario-infra:${{ github.sha }} -t acrordinarioinfra.azurecr.io/ordinario-infra:latest .
+          docker push --all-tags acrordinarioinfra.azurecr.io/ordinario-infra
+
+      - name: deploy
+        run: az webapp restart -n app-ordinario-infra -g rg-parcial-infra
