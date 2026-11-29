@@ -21,4 +21,4 @@ jobs:
           docker push --all-tags acrordinarioinfra.azurecr.io/ordinario-infra
 
       - name: deploy
-        run: az webapp restart -n app-ordinario-infra -g rg-parcial-infra
+        run: az containerapp update -n app-ordinario-infra -g rg-parcial-infra --image acrordinarioinfra.azurecr.io/ordinario-infra:${{ github.sha }}
